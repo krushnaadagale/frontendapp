@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Welcome to Jenkins</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0d0d0f;
+      --surface: #141418;
+      --border: #2a2a35;
+      --accent: #f05033;
+      --accent2: #ff8c6b;
+      --gold: #f5c842;
+      --text: #e8e6e0;
+      --muted: #7a7870;
+      --green: #4ade80;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Animated noise texture overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 999;
+      opacity: 0.4;
+    }
+
+    /* Grid lines background */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(240,80,51,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(240,80,51,0.04) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .page {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ─── HEADER ─── */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.4rem 3rem;
+      border-bottom: 1px solid var(--border);
+      background: rgba(13,13,15,0.8);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      animation: slideDown 0.6s ease both;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-family: 'Space Mono', monospace;
+      font-weight: 700;
+      font-size: 1.1rem;
+      letter-spacing: -0.02em;
+    }
+
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      background: var(--accent);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      box-shadow: 0 0 20px rgba(240,80,51,0.4);
+      animation: pulse 3s ease-in-out infinite;
+    }
+
+    .status-badge {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--green);
+      border: 1px solid rgba(74,222,128,0.25);
+      padding: 0.35rem 0.85rem;
+      border-radius: 100px;
+      background: rgba(74,222,128,0.06);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      background: var(--green);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--green);
+      animation: blink 1.8s ease-in-out infinite;
+    }
+
+    /* ─── HERO ─── */
+    .hero {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 6rem 2rem 4rem;
+      position: relative;
+    }
+
+    /* Radial glow */
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: 10%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 600px;
+      height: 400px;
+      background: radial-gradient(ellipse at center, rgba(240,80,51,0.15) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      animation: fadeUp 0.7s 0.3s ease both;
+    }
+
+    .hero-title {
+      font-size: clamp(3rem, 8vw, 6.5rem);
+      font-weight: 800;
+      line-height: 1.0;
+      letter-spacing: -0.03em;
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.45s ease both;
+    }
+
+    .hero-title .line1 { display: block; color: var(--text); }
+    .hero-title .line2 {
+      display: block;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 50%, var(--gold) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-sub {
+      font-size: 1.1rem;
+      color: var(--muted);
+      max-width: 480px;
+      line-height: 1.7;
+      margin-bottom: 3rem;
+      font-weight: 400;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.6s ease both;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.75s ease both;
+    }
+
+    .btn {
+      padding: 0.85rem 2rem;
+      border-radius: 6px;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      border: none;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 0 24px rgba(240,80,51,0.35);
+    }
+    .btn-primary:hover {
+      background: var(--accent2);
+      box-shadow: 0 0 36px rgba(240,80,51,0.55);
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    /* ─── STATS STRIP ─── */
+    .stats {
+      display: flex;
+      justify-content: center;
+      gap: 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      opacity: 0;
+      animation: fadeUp 0.8s 1s ease both;
+    }
+
+    .stat {
+      flex: 1;
+      max-width: 220px;
+      padding: 2rem 2.5rem;
+      text-align: center;
+      border-right: 1px solid var(--border);
+      position: relative;
+      transition: background 0.2s;
+    }
+    .stat:last-child { border-right: none; }
+    .stat:hover { background: rgba(240,80,51,0.04); }
+
+    .stat-num {
+      font-family: 'Space Mono', monospace;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--accent);
+      display: block;
+      line-height: 1;
+      margin-bottom: 0.4rem;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    /* ─── CARDS ─── */
+    .cards-section {
+      padding: 5rem 3rem;
+      max-width: 1100px;
+      margin: 0 auto;
+      width: 100%;
+      opacity: 0;
+      animation: fadeUp 0.9s 1.2s ease both;
+    }
+
+    .section-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      margin-bottom: 2.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.5px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .card {
+      background: var(--surface);
+      padding: 2rem;
+      transition: background 0.2s, transform 0.2s;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.3s ease;
+    }
+    .card:hover { background: #18181e; }
+    .card:hover::before { transform: scaleX(1); }
+
+    .card-icon {
+      font-size: 2rem;
+      margin-bottom: 1.2rem;
+      display: block;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 0.6rem;
+      color: var(--text);
+    }
+
+    .card-desc {
+      font-size: 0.87rem;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    /* ─── PIPELINE VISUALIZER ─── */
+    .pipeline-section {
+      padding: 0 3rem 5rem;
+      max-width: 1100px;
+      margin: 0 auto;
+      width: 100%;
+      opacity: 0;
+      animation: fadeUp 0.9s 1.4s ease both;
+    }
+
+    .pipeline {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      padding: 0;
+    }
+
+    .pipe-step {
+      flex: 1;
+      padding: 1.5rem 1.2rem;
+      text-align: center;
+      position: relative;
+      border-right: 1px solid var(--border);
+      transition: background 0.2s;
+    }
+    .pipe-step:last-child { border-right: none; }
+    .pipe-step:hover { background: rgba(240,80,51,0.05); }
+
+    .pipe-icon {
+      font-size: 1.4rem;
+      display: block;
+      margin-bottom: 0.5rem;
+    }
+
+    .pipe-name {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .pipe-status {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-top: 0.5rem;
+    }
+    .pipe-status.success { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .pipe-status.running {
+      background: var(--gold);
+      box-shadow: 0 0 8px var(--gold);
+      animation: blink 1s ease-in-out infinite;
+    }
+    .pipe-status.pending { background: var(--border); }
+
+    /* ─── FOOTER ─── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.5rem 3rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    /* ─── ANIMATIONS ─── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 20px rgba(240,80,51,0.4); }
+      50%       { box-shadow: 0 0 36px rgba(240,80,51,0.7); }
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.3; }
+    }
+
+    @media (max-width: 640px) {
+      header { padding: 1rem 1.5rem; }
+      .hero { padding: 4rem 1.5rem 3rem; }
+      .stats { flex-wrap: wrap; }
+      .stat { min-width: 50%; }
+      .cards-section, .pipeline-section { padding-left: 1.5rem; padding-right: 1.5rem; }
+      footer { flex-direction: column; gap: 0.5rem; text-align: center; }
+      .pipeline { flex-direction: column; }
+      .pipe-step { border-right: none; border-bottom: 1px solid var(--border); }
+      .pipe-step:last-child { border-bottom: none; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo">
+      <div class="logo-icon">⚙</div>
+      Jenkins
+    </div>
+    <div class="status-badge">
+      <span class="status-dot"></span>
+      All systems operational
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <p class="eyebrow">Continuous Integration &amp; Delivery</p>
+    <h1 class="hero-title">
+      <span class="line1">Welcome to</span>
+      <span class="line2">Jenkins</span>
+    </h1>
+    <p class="hero-sub">
+      Build, test, and deploy with confidence. Your automation server is running and ready to power your pipelines.
+    </p>
+    <div class="hero-actions">
+      <a href="#" class="btn btn-primary">⚡ Open Dashboard</a>
+      <a href="#" class="btn btn-secondary">📖 Documentation</a>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <div class="stats">
+    <div class="stat">
+      <span class="stat-num">2,481</span>
+      <span class="stat-label">Builds Run</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">98.2%</span>
+      <span class="stat-label">Success Rate</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">14</span>
+      <span class="stat-label">Active Pipelines</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">3</span>
+      <span class="stat-label">Agents Online</span>
+    </div>
+  </div>
+
+  <!-- FEATURE CARDS -->
+  <div class="cards-section">
+    <div class="section-label">Core Features</div>
+    <div class="cards-grid">
+      <div class="card">
+        <span class="card-icon">🔁</span>
+        <div class="card-title">Pipeline as Code</div>
+        <div class="card-desc">Define your build, test, and deploy stages using declarative or scripted Jenkinsfiles stored in version control.</div>
+      </div>
+      <div class="card">
+        <span class="card-icon">🔌</span>
+        <div class="card-title">1800+ Plugins</div>
+        <div class="card-desc">Integrate with every tool in your stack — GitHub, Docker, Kubernetes, Slack, AWS, and hundreds more.</div>
+      </div>
+      <div class="card">
+        <span class="card-icon">🌐</span>
+        <div class="card-title">Distributed Builds</div>
+        <div class="card-desc">Scale your CI/CD with a master-agent architecture. Run jobs in parallel across multiple environments.</div>
+      </div>
+      <div class="card">
+        <span class="card-icon">🔒</span>
+        <div class="card-title">Secure by Design</div>
+        <div class="card-desc">Role-based access control, credential management, and audit logging keep your pipelines safe.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PIPELINE VISUALIZER -->
+  <div class="pipeline-section">
+    <div class="section-label">Latest Pipeline — main-deploy</div>
+    <div class="pipeline">
+      <div class="pipe-step">
+        <span class="pipe-icon">📥</span>
+        <div class="pipe-name">Checkout</div>
+        <span class="pipe-status success"></span>
+      </div>
+      <div class="pipe-step">
+        <span class="pipe-icon">🏗</span>
+        <div class="pipe-name">Build</div>
+        <span class="pipe-status success"></span>
+      </div>
+      <div class="pipe-step">
+        <span class="pipe-icon">🧪</span>
+        <div class="pipe-name">Test</div>
+        <span class="pipe-status success"></span>
+      </div>
+      <div class="pipe-step">
+        <span class="pipe-icon">📦</span>
+        <div class="pipe-name">Package</div>
+        <span class="pipe-status running"></span>
+      </div>
+      <div class="pipe-step">
+        <span class="pipe-icon">🚀</span>
+        <div class="pipe-name">Deploy</div>
+        <span class="pipe-status pending"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <span>Jenkins v2.452.3 · LTS</span>
+    <span>© 2026 Jenkins Project · Open Source</span>
+  </footer>
+
+</div>
+</body>
+</html>
